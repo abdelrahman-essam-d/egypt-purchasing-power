@@ -97,3 +97,15 @@ Interpretation:
 A complex model will only be considered useful if it demonstrates better out-of-sample performance than the naive baseline.
 
 If the naive model performs best, that result will be reported honestly.
+
+## 10. Strict Data Leakage Controls
+
+1. Every forecast must have an explicit forecast origin.
+2. Features must contain only information available at that origin.
+3. Observation dates and publication dates must be distinguished whenever publication dates are available.
+4. All preprocessing transformations must be fitted exclusively on the training window.
+5. Lagged features must be constructed without backward-looking access to future observations.
+6. Random train-test splitting is prohibited.
+7. Model selection and hyperparameter tuning must not use the final evaluation period.
+8. Forecast outputs must record the origin date, target date, horizon, and model version.
+9. Any feature without a defensible availability date must be excluded from real-time forecasting or explicitly treated as a retrospective experiment.
