@@ -13,7 +13,7 @@ from purchasing_power.analysis import (
 )
 from purchasing_power.analytics.stress_testing import run_stress_scenario
 from purchasing_power.config import END, START
-from purchasing_power.time_machine import salary_time_machine
+from purchasing_power.time_machine import salary_time_machine, savings_comparison
 from purchasing_power.transform import (
     build_monthly_min_wage,
     calculate_real_wage,
@@ -131,6 +131,38 @@ def show_time_machine(df: pd.DataFrame) -> None:
     )
 
     st.caption("Value = amount × CPI(latest) / CPI(month). Dollars use the official rate.")
+
+    show_savings(df, amount, from_month)
+
+
+def show_savings(df: pd.DataFrame, amount: float, from_month: str) -> None:
+    st.subheader("Savings: cash, dollars or gold?")
+    st.write(f"If you saved {amount:,.0f} EGP in {from_month}, what would it be worth in {END}?")
+
+    result = savings_comparison(df, amount, from_month, END)
+
+    col1, col2, col3, col4 = st.columns(4)
+    col1.metric("Kept as cash", f"{result['cash_egp']:,.0f} EGP")
+    col2.metric(f"Bought ${result['dollars']:,.0f}", f"{result['usd_egp']:,.0f} EGP")
+    col3.metric(f"Bought {result['gold_grams']:,.2f} g of gold", f"{result['gold_egp']:,.0f} EGP")
+    col4.metric("Needed to keep buying power", f"{result['needed_egp']:,.0f} EGP")
+
+    # Same calculation for every month from from_month on
+    start = df[df["month"].astype(str) == from_month].iloc[0]
+    data = df[df["month"] >= start["month"]].set_index("date")
+
+    chart = pd.DataFrame(index=data.index)
+    chart["Cash"] = amount
+    chart["Dollars"] = amount / start["egp_per_usd"] * data["egp_per_usd"]
+    chart["Gold"] = amount / start["gold24_egp_per_gram"] * data["gold24_egp_per_gram"]
+    chart["Needed (CPI)"] = amount * data["cpi_index"] / start["cpi_index"]
+    line_chart(chart, "EGP")
+
+    st.caption(
+        "Cash means no bank interest. Gold ignores workmanship fees and the buy/sell spread. "
+        "Dollars use the official rate, which was hard to get in some years. "
+        "This describes the past and is not investment advice."
+    )
 
 
 def show_real_wages(df: pd.DataFrame) -> None:
