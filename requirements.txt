@@ -59,3 +59,5 @@ uvicorn==0.55.0
 watchdog==7.1.1
 websockets==17.4
 wrapt==2.6.0.dev1
+# The project itself (the purchasing_power package in src/)
+-e .

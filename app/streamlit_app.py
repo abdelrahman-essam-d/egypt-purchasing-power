@@ -32,9 +32,13 @@ from purchasing_power.transform import (
     standardize_month_col,
 )
 
-DATA_PATH = Path("data/processed/economic_indicators_monthly.csv")
-EVENTS_PATH = Path("data/reference/events.csv")
-RESULTS_DIR = Path("reports/results")
+# Paths start from the project folder (one level above app/),
+# so the app works no matter which folder it is started from.
+ROOT = Path(__file__).resolve().parent.parent
+DATA_PATH = ROOT / "data" / "processed" / "economic_indicators_monthly.csv"
+MIN_WAGE_PATH = ROOT / "data" / "reference" / "min_wage.csv"
+EVENTS_PATH = ROOT / "data" / "reference" / "events.csv"
+RESULTS_DIR = ROOT / "reports" / "results"
 
 SECTORS = ["government", "private"]
 
@@ -80,7 +84,7 @@ def line_chart(data, y_title: str, all_series: list[str] | None = None) -> None:
         ],
     )
 
-    st.altair_chart(chart, use_container_width=True)
+    st.altair_chart(chart, width="stretch")
 
 
 # ---------------------------------------------------------------------------
@@ -93,7 +97,7 @@ def load_data() -> pd.DataFrame:
     """Merge wages with CPI/dollar/gold and add real wages and implied FX."""
 
     economic = standardize_month_col(pd.read_csv(DATA_PATH))
-    wages = build_monthly_min_wage()
+    wages = build_monthly_min_wage(file_path=MIN_WAGE_PATH)
 
     df = pd.merge(wages, economic, on="month", how="inner")
 

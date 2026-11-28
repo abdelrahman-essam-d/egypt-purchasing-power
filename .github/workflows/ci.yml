@@ -20,10 +20,10 @@ jobs:
           python-version: "3.14"
           cache: pip
 
-      - name: Install exact package versions, then the project itself
-        run: |
-          pip install -r requirements.txt
-          pip install -e . --no-deps
+      # requirements.txt has exact versions and, on its last line,
+      # the project itself (-e .), same as Streamlit Cloud uses.
+      - name: Install packages and the project
+        run: pip install -r requirements.txt
 
       - name: Lint
         run: ruff check .
