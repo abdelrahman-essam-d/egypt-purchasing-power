@@ -1,15 +1,4 @@
-"""
-Egypt Purchasing Power Tracker - interactive app.
-
-Run from the project root:
-    streamlit run app/streamlit_app.py
-
-The app only needs files that are in git:
-- data/processed/economic_indicators_monthly.csv  (CPI, dollar, gold)
-- data/reference/min_wage.csv and events.csv
-- reports/results/*.csv                          (forecast and anomaly results)
-Everything else is calculated here with the project's own functions.
-"""
+"""Egypt Purchasing Power Tracker app. Run: streamlit run app/streamlit_app.py"""
 
 from pathlib import Path
 
@@ -32,8 +21,7 @@ from purchasing_power.transform import (
     standardize_month_col,
 )
 
-# Paths start from the project folder (one level above app/),
-# so the app works no matter which folder it is started from.
+# Project folder, so the app works from any working directory
 ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = ROOT / "data" / "processed" / "economic_indicators_monthly.csv"
 MIN_WAGE_PATH = ROOT / "data" / "reference" / "min_wage.csv"
@@ -42,18 +30,14 @@ RESULTS_DIR = ROOT / "reports" / "results"
 
 SECTORS = ["government", "private"]
 
-# Fixed line colors, checked for colour-blind safety.
-# The first line always gets the first color, so colors never "jump".
+# Colour-blind safe colors, in a fixed order
 COLORS = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c"]
 
 
 def line_chart(data, y_title: str, all_series: list[str] | None = None) -> None:
     """
-    Draw a line chart with years on the x-axis.
-
-    data: a table (one column per line) or a single column, indexed by date.
-    all_series: every line that CAN appear, so a line keeps its color
-                even when the user hides other lines.
+    Line chart with years on the x-axis. `all_series` lists every line that
+    can appear, so each line keeps its color when others are hidden.
     """
 
     if isinstance(data, pd.Series):
@@ -61,7 +45,7 @@ def line_chart(data, y_title: str, all_series: list[str] | None = None) -> None:
 
     series = all_series or list(data.columns)
 
-    # Altair wants a "long" table: one row per (date, line, value).
+    # Altair needs one row per (date, line, value)
     long = data.reset_index(names="date").melt(
         "date", var_name="series", value_name="value"
     ).dropna()
@@ -87,11 +71,6 @@ def line_chart(data, y_title: str, all_series: list[str] | None = None) -> None:
     st.altair_chart(chart, width="stretch")
 
 
-# ---------------------------------------------------------------------------
-# Data (loaded once, then cached by Streamlit)
-# ---------------------------------------------------------------------------
-
-
 @st.cache_data
 def load_data() -> pd.DataFrame:
     """Merge wages with CPI/dollar/gold and add real wages and implied FX."""
@@ -107,19 +86,13 @@ def load_data() -> pd.DataFrame:
 
     df = calculate_implied_fx(df)
 
-    # Charts need real dates, not monthly periods.
     df["date"] = df["month"].dt.to_timestamp()
 
     return df
 
 
 def load_result(file_name: str) -> pd.DataFrame | None:
-    """
-    Read a saved result file, or return None if it was not built yet.
-
-    Not cached on purpose: a cached None would stay even after the file
-    is created. The files are small, so reading them every time is fine.
-    """
+    """Read a result file, or None if missing. Not cached, so a missing file is not remembered."""
 
     path = RESULTS_DIR / file_name
 
@@ -131,11 +104,6 @@ def load_result(file_name: str) -> pd.DataFrame | None:
 
 def show_missing(script: str) -> None:
     st.info(f"Results not found. Run `python notebooks/{script}` first.")
-
-
-# ---------------------------------------------------------------------------
-# Tabs
-# ---------------------------------------------------------------------------
 
 
 def show_time_machine(df: pd.DataFrame) -> None:
@@ -177,7 +145,6 @@ def show_real_wages(df: pd.DataFrame) -> None:
     chart.columns = ["Nominal", "Real"]
     line_chart(chart, "EGP")
 
-    # A second chart, not a second axis: dollars are a different unit.
     st.write(f"**{sector.title()} real wage in USD** (official rate)")
     line_chart(data.set_index("date")[f"{sector}_real_usd"], "USD")
 
@@ -224,8 +191,7 @@ def show_stress(df: pd.DataFrame) -> None:
 
     latest = df.iloc[-1]
 
-    # Real wages are in START-month prices, so the base is START's CPI
-    # (read from the data, never typed in by hand).
+    # Real wages are in START-month prices
     base_cpi = df.loc[df["month"] == pd.Period(START, freq="M"), "cpi_index"].iloc[0]
 
     sector = st.radio("Sector ", SECTORS, horizontal=True)
@@ -289,6 +255,11 @@ def show_forecasts() -> None:
         "Models were chosen on the dev period (targets up to Feb 2026). "
         "The holdout (Mar-Sep 2026) has only 7 targets: a description, not proof."
     )
+    st.warning(
+        "Only 120 months of data are available, so the models train on 48 to 110 "
+        "months. Results may be weaker or change with more data. Better than naive "
+        "does not mean precise: the typical error is about 0.7 points a month."
+    )
 
 
 def show_anomalies() -> None:
@@ -326,11 +297,6 @@ def show_anomalies() -> None:
     events = pd.read_csv(EVENTS_PATH)
     with st.expander("Events"):
         st.dataframe(events[["event_id", "month", "type", "description"]], hide_index=True)
-
-
-# ---------------------------------------------------------------------------
-# Page
-# ---------------------------------------------------------------------------
 
 
 st.set_page_config(page_title="Egypt Purchasing Power", layout="wide")

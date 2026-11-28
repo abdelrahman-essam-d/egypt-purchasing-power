@@ -1,13 +1,4 @@
-"""
-Run the full forecasting experiment from ADR 0006.
-
-5 models x 2 horizons, rolling-origin, then save:
-- reports/results/forecasts.csv        one row per forecast
-- reports/results/forecast_metrics.csv MAE, MASE and relative MAE tables
-
-Run from the project root:
-    python notebooks/run_forecasting.py
-"""
+"""Run the forecasting experiment (ADR 0006) and save results to reports/results/."""
 
 from pathlib import Path
 
@@ -117,20 +108,17 @@ if __name__ == "__main__":
 
     print("Starting forecasting experiment (ADR 0006)...")
 
-    # 1. Load data
     df = load_data()
 
-    # 2. Run all models
+    # Run all models
     forecasts = run_all_models(df)
 
-    # 3. Flag forecasts that target an event month or the 2 months after it
+    # Mark targets in an event month or the 2 months after it
     events = pd.read_csv(EVENTS_PATH)
     forecasts = mark_breaks(forecasts, events["month"])
 
-    # 4. Metrics
     metrics = build_metrics(forecasts)
 
-    # 5. Save
     FORECASTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     forecasts.to_csv(FORECASTS_PATH, index=False)
     metrics.to_csv(METRICS_PATH, index=False)

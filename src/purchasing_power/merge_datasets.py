@@ -19,13 +19,10 @@ def load_datasets() -> dict:
         "gold_global": "gold_world_usd_monthly.csv",
     }
 
-    # check if data exists
     for file_name in files.values():
         path = data_dir / file_name
         if not path.exists():
             raise FileNotFoundError(f"file does not exist ! {path}")
-
-    # data reading and standerdize month column data type
 
     print("reading and standerdizing month column in files ...")
 
@@ -56,7 +53,6 @@ def merge_datasets(
     df_gold_local = datasets["gold_local"]
     df_gold_global = datasets["gold_global"]
 
-    # start outer merging
     print("start merging ...")
 
     df_merged = pd.merge(df_cpi, df_usd, on="month", how="outer", suffixes=("", "_usd"))
@@ -67,7 +63,7 @@ def merge_datasets(
         df_merged, df_gold_global, on="month", how="outer", suffixes=("", "_gold_world")
     )
 
-    # Not important columns
+    # Columns not needed in the merged file
     columns_to_drop = {
         "source",
         "date",

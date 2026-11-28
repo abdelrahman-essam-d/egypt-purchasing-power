@@ -88,11 +88,8 @@ def test_standardize_month_col_values():
     assert str(result_df.loc[2, "month"]) == "2026-02"
 
 
-
-
 def test_build_monthly_min_wage(tmp_path):
 
-    # 1. Create a small sample dataset
     data = {
         "sector": ["government", "government"],
         "amount_egp": [3000, 4000],
@@ -104,14 +101,12 @@ def test_build_monthly_min_wage(tmp_path):
     file_path = tmp_path / "min_wage.csv"
     df.to_csv(file_path, index=False)
 
-    # 2. Run the function
     result = build_monthly_min_wage(
         file_path=file_path,
         start="2024-01",
         end="2024-06"
     )
 
-    # 3. Expected result
     expected = [3000, 3000, 3000, 4000, 4000, 4000]
 
     assert result["government"].tolist() == expected

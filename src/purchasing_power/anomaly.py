@@ -1,16 +1,7 @@
 """
-Anomaly detection (ADR 0005 and ADR 0007).
+Anomaly detection: robust z-score and Isolation Forest (ADR 0007).
 
-Goal: find months where the economy moved in an unusual way, then check
-whether those months match the six events written down in advance.
-
-Two methods:
-1. Rolling robust z-score (the simple baseline).
-2. Isolation Forest, in two versions (retrospective and expanding).
-
-Every method returns the same table: month, scored, flagged.
-- scored  = the method had enough history to judge this month.
-- flagged = the method thinks this month is unusual.
+Each method returns month, scored (enough history) and flagged (unusual).
 """
 
 import numpy as np
@@ -31,52 +22,30 @@ RANDOM_STATE = 42
 MIN_TRAIN_MONTHS = 36
 
 
-# ---------------------------------------------------------------------------
-# Features
-# ---------------------------------------------------------------------------
-
-
 def build_anomaly_features(df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Build the four monthly change features from the merged dataset.
+    """Build the four monthly change features (month t vs t-1)."""
 
-    Each value uses month t and month t-1 only.
-    """
-
-    # CPI change (also checks months are complete and in order).
     result = calculate_cpi_mom(df)
-
-    # Implied dollar and its gap with the official rate.
     result = calculate_implied_fx(result)
 
     result["fx_log_change"] = np.log(result["egp_per_usd"]).diff()
 
-    # Change of the gap in percentage points (e.g. from 10% to 25% = +15).
+    # Gap change in percentage points
     result["gap_change"] = result["implied_fx_gap_pct"].diff()
 
     result["gold_local_pct"] = (
         result["gold24_egp_per_gram"].pct_change(fill_method=None) * 100
     )
 
-    # The first month has no month before it, so all its changes are empty.
     result = result[["month", *FEATURE_COLUMNS]].dropna()
 
     return result.reset_index(drop=True)
 
 
-# ---------------------------------------------------------------------------
-# Method 1: rolling robust z-score
-# ---------------------------------------------------------------------------
-
-
 def robust_zscore(values: pd.Series, window: int = WINDOW) -> pd.Series:
     """
-    Robust z-score of every value against the `window` values BEFORE it.
-
-    z = (x - median) / (1.4826 * MAD)
-    MAD = median of |past value - median|
-
-    The first `window` values have no full history and get NaN.
+    z = (x - median) / (1.4826 * MAD), using only the `window` values before x.
+    The first `window` values get NaN.
     """
 
     values = values.reset_index(drop=True)
@@ -88,7 +57,7 @@ def robust_zscore(values: pd.Series, window: int = WINDOW) -> pd.Series:
             scores.append(np.nan)
             continue
 
-        past = values.iloc[i - window:i]  # month i itself is NOT included
+        past = values.iloc[i - window:i]
         current = values.iloc[i]
 
         median = past.median()
@@ -118,15 +87,9 @@ def zscore_flags(
         result[f"z_{column}"] = z
         result["flagged"] = result["flagged"] | (z.abs() > threshold)
 
-    # Months inside the warm-up window cannot be judged.
     result["scored"] = result.index >= window
 
     return result
-
-
-# ---------------------------------------------------------------------------
-# Method 2: Isolation Forest
-# ---------------------------------------------------------------------------
 
 
 def _new_forest() -> IsolationForest:
@@ -138,17 +101,12 @@ def _new_forest() -> IsolationForest:
 
 
 def isolation_forest_retrospective(features: pd.DataFrame) -> pd.DataFrame:
-    """
-    Fit ONE forest on all months, then flag the outliers.
-
-    This looks at the future, so it describes the past.
-    It is not a warning system.
-    """
+    """Fit one forest on all months. Sees the future, so it only describes the past."""
 
     forest = _new_forest()
     forest.fit(features[FEATURE_COLUMNS])
 
-    # predict() returns -1 for outliers and 1 for normal months.
+    # -1 = outlier, 1 = normal
     predictions = forest.predict(features[FEATURE_COLUMNS])
 
     result = features[["month"]].copy().reset_index(drop=True)
@@ -162,10 +120,7 @@ def isolation_forest_expanding(
     features: pd.DataFrame,
     min_train_months: int = MIN_TRAIN_MONTHS,
 ) -> pd.DataFrame:
-    """
-    For every month t: fit a new forest on the months BEFORE t only,
-    then judge month t. No future month is ever used in a fit.
-    """
+    """For every month t, fit a new forest on the months before t only."""
 
     features = features.reset_index(drop=True)
 
@@ -176,7 +131,7 @@ def isolation_forest_expanding(
     for i in range(min_train_months, len(features)):
 
         past = features.iloc[:i]
-        current = features.iloc[[i]]  # double brackets keep it a table
+        current = features.iloc[[i]]
 
         forest = _new_forest()
         forest.fit(past[FEATURE_COLUMNS])
@@ -189,22 +144,14 @@ def isolation_forest_expanding(
     return result
 
 
-# ---------------------------------------------------------------------------
-# Scoring against the pre-registered events
-# ---------------------------------------------------------------------------
-
-
 def score_against_events(
     flags: pd.DataFrame,
     event_months,
     tolerance: int = 1,
 ) -> dict:
     """
-    Compare a method's flags with the event list (ADR 0005).
-
-    - detected: a flag in the event month or `tolerance` months around it.
-    - not scorable: the event month itself was not scored (warm-up).
-    - false alarm: a flag that is not near any event.
+    Compare flags with the events. An event is detected if there is a flag
+    within `tolerance` months of it; any other flag is a false alarm.
     """
 
     months = pd.PeriodIndex(flags["month"], freq="M")
@@ -225,7 +172,7 @@ def score_against_events(
 
         if event not in scored_months:
             not_scorable += 1
-        elif window & flagged_months:  # any flag inside the window
+        elif window & flagged_months:
             detected += 1
         else:
             missed += 1

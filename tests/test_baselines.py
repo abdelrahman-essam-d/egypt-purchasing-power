@@ -11,22 +11,12 @@ def history():
     return pd.Series([1.0, 2.0, 4.0])
 
 
-# ---------------------------------------------------------------------------
-# Naive
-# ---------------------------------------------------------------------------
-
-
 def test_naive_returns_last_value(history):
     assert naive_forecast(history, horizon=1) == pytest.approx(4)
 
 
 def test_naive_is_same_for_every_horizon(history):
     assert naive_forecast(history, horizon=3) == pytest.approx(4)
-
-
-# ---------------------------------------------------------------------------
-# Drift (hand calculation: average step = (4 - 1) / 2 = 1.5)
-# ---------------------------------------------------------------------------
 
 
 def test_drift_horizon_1(history):
@@ -48,11 +38,6 @@ def test_drift_of_flat_history_is_flat():
 def test_drift_needs_two_values():
     with pytest.raises(ValueError):
         drift_forecast(pd.Series([1.0]), horizon=1)
-
-
-# ---------------------------------------------------------------------------
-# Shared checks
-# ---------------------------------------------------------------------------
 
 
 def test_empty_values_are_ignored():

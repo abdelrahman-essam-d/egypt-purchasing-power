@@ -15,10 +15,8 @@ def create_database(
 
     print("Starting DuckDB database creation...")
 
-    # Create database directory
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
-    # Define source files
     datasets = {
         "economic_indicators": (
             data_dir / "processed/economic_indicators_monthly.csv"
@@ -40,7 +38,6 @@ def create_database(
         ),
     }
 
-    # Connect to database
     conn = duckdb.connect(str(db_path))
 
     try:

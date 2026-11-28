@@ -57,8 +57,7 @@ def test_build_forecasting_frame_horizon_1(sample_data):
 
     first_row = result.iloc[0]
 
-    # 2025-02 is dropped: its lag_1 is the CPI change of 2025-01, which is
-    # empty (no month before it). So the first complete row is 2025-03.
+    # 2025-02 is dropped because its lag_1 (Jan change) is empty
     assert str(first_row["month"]) == "2025-03"
 
     assert str(first_row["target_month"]) == "2025-04"
@@ -132,11 +131,6 @@ def test_invalid_horizon(sample_data):
             data,
             horizon=0,
         )
-
-
-# ---------------------------------------------------------------------------
-# Information set and market features (ADR 0006)
-# ---------------------------------------------------------------------------
 
 
 @pytest.fixture

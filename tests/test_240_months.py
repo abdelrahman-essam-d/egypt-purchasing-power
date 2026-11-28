@@ -102,8 +102,7 @@ def test_validation_accepts_240_months(economic, reference_files, monkeypatch):
         end=END,
     )
 
-    # validate.py did `from config import START, END`, so it holds its own copy.
-    # We change THAT copy, exactly as if config.py said 2005-01 .. 2024-12.
+    # validate.py keeps its own copy of START and END, so patch it there
     monkeypatch.setattr("purchasing_power.validate.START", START)
     monkeypatch.setattr("purchasing_power.validate.END", END)
 

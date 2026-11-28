@@ -16,14 +16,12 @@ def run_stress_testing():
 
     df = pd.read_csv(data_path)
 
-    # Get the latest available month
     latest_month = df["month"].max()
     latest_data = df.loc[df["month"] == latest_month].iloc[0]
 
-    # Real wages are in START-month prices: take START's CPI from the data.
+    # Real wages are in START-month prices
     base_cpi = df.loc[df["month"] == START, "cpi_index"].iloc[0]
 
-    # Define economic scenarios
     scenarios = {
         "baseline": {
             "fx_shock_pct": 0,

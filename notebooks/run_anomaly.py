@@ -1,13 +1,4 @@
-"""
-Run anomaly detection (ADR 0007) and score it against the events (ADR 0005).
-
-Saves:
-- reports/results/anomaly_flags.csv   one row per month, flags of every method
-- reports/results/anomaly_scores.csv  detected / missed / false alarms
-
-Run from the project root:
-    python notebooks/run_anomaly.py
-"""
+"""Run anomaly detection (ADR 0007) and save flags and scores to reports/results/."""
 
 from pathlib import Path
 
@@ -31,12 +22,11 @@ if __name__ == "__main__":
 
     print("Starting anomaly detection (ADR 0007)...")
 
-    # 1. Features
     df = pd.read_csv(DATA_PATH)
     features = build_anomaly_features(df)
     print(f"Feature months: {features['month'].min()} to {features['month'].max()}")
 
-    # 2. Run the three methods
+    # Run the three methods
     print("Running robust z-score ...")
     zscore = zscore_flags(features)
 
@@ -52,14 +42,14 @@ if __name__ == "__main__":
         "forest_expanding": forest_expanding,
     }
 
-    # 3. Event lists: all six, and without E6 (the market move)
+    # Events: all six, and without E6
     events = pd.read_csv(EVENTS_PATH)
     event_sets = {
         "all_events": events["month"],
         "without_E6": events.loc[events["event_id"] != "E6", "month"],
     }
 
-    # 4. Score every method against every event list
+    # Score every method against every event list
     scores = []
 
     for method_name, flags in methods.items():
@@ -69,18 +59,16 @@ if __name__ == "__main__":
 
     scores = pd.DataFrame(scores)
 
-    # 5. One table with all flags side by side
+    # All flags side by side
     all_flags = features.copy()
     for method_name, flags in methods.items():
         all_flags[f"{method_name}_scored"] = flags["scored"].to_numpy()
         all_flags[f"{method_name}_flagged"] = flags["flagged"].to_numpy()
 
-    # 6. Save
     FLAGS_PATH.parent.mkdir(parents=True, exist_ok=True)
     all_flags.to_csv(FLAGS_PATH, index=False)
     scores.to_csv(SCORES_PATH, index=False)
 
-    # 7. Print
     print("\nEvents:")
     print(events[["event_id", "month", "type"]].to_string(index=False))
 

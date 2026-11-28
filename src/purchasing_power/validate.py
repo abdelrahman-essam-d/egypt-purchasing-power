@@ -11,24 +11,19 @@ def check_missing_or_duplicate_months(df, month_col="month", start=None, end=Non
     if month_col not in df.columns:
         raise KeyError(f"Month column '{month_col}' not found in DataFrame.")
 
-    # 1. unify data type
     df_temp = df.copy()
     df_temp[month_col] = pd.to_datetime(df_temp[month_col]).dt.to_period("M")
 
-    # 2. check chronological order (sorted ascending)
     if not df_temp[month_col].is_monotonic_increasing:
         raise ValueError("Months are not sorted in chronological (ascending) order.")
 
-    # 3. check duplicates
     if df_temp[month_col].duplicated().any():
         duplicates = df_temp[df_temp[month_col].duplicated()][month_col].astype(str).tolist()
         raise ValueError(f"Duplicate months found: {duplicates}")
 
-    # 4. determine the scope and missing months
     min_month = df_temp[month_col].min()
     max_month = df_temp[month_col].max()
 
-    # 5. check boundaries (start & end)
     if start is not None and pd.Period(start, freq="M") != min_month:
         raise ValueError(f"Start month mismatch: expected {start}, but got {min_month}")
 
@@ -51,12 +46,10 @@ def check_positive_values(df, col_name):
     if col_name not in df.columns:
         raise KeyError(f"Column '{col_name}' not found in DataFrame.")
 
-    # 1. check nan values
     missing_rows = df[df[col_name].isna()].index.tolist()
     if missing_rows:
         raise ValueError(f"Found missing (NaN) values at row indices: {missing_rows}")
     
-    # 2. check invalid values
     invalid_mask = df[col_name] <= 0
     if invalid_mask.any():
         invalid_data = df[invalid_mask][col_name]
@@ -73,29 +66,22 @@ def validate_dataset(df, month_col="month", value_cols=None, start=None, end=Non
     if df.empty:
         raise ValueError("DataFrame is empty.")
 
-    # 1. check columns existence
     if month_col not in df.columns:
         raise KeyError(f"Month column '{month_col}' not found in DataFrame.")
     for col in value_cols:
         if col not in df.columns:
             raise KeyError(f"Value column '{col}' not found in DataFrame.")
 
-    # 2. check nans across columns
     if df.isna().any().any():
         na_cols = df.columns[df.isna().any()].tolist()
         raise ValueError(f"Found missing (NaN) values in columns: {na_cols}")
 
-    # 3. check_missing_or_duplicate_months (passing start and end)
     check_missing_or_duplicate_months(df, month_col=month_col, start=start, end=end)
 
-    # 4. check_positive_values
     for col in value_cols:
         check_positive_values(df, col)
 
     return True
-
-
-
 
 
 def validate_reference_tables(
@@ -103,7 +89,6 @@ def validate_reference_tables(
     events_path: Path = Path("data/reference/events.csv")
 ) -> bool:
     
-    # Check files and its content
     if not min_wage_path.exists():
         raise FileNotFoundError(f"min_wage file not found at: {min_wage_path}")
     if not events_path.exists():
@@ -117,7 +102,6 @@ def validate_reference_tables(
     if df_events.empty:
         raise ValueError("events table is empty.")
 
-    # Check requaired columns existance
     required_mw_cols = ["sector", "effective_date", "amount_egp", "confidence"]
     for col in required_mw_cols:
         if col not in df_mw.columns:
@@ -132,13 +116,11 @@ def validate_reference_tables(
         if col not in df_events.columns:
             raise KeyError(f"Missing required column '{col}' in events.csv")
 
-    # Check invalid values in sector
     if df_mw["sector"].isna().any():
         raise ValueError("Found missing (NaN) values in min_wage 'sector'.")
     if df_mw["sector"].astype(str).str.strip().eq("").any():
         raise ValueError("Found empty or whitespace values in min_wage 'sector'.")
 
-    # Checking acceptability of transforming dates
     df_mw["parsed_effective_date"] = pd.to_datetime(df_mw["effective_date"], errors="coerce")
     if df_mw["parsed_effective_date"].isna().any():
         raise ValueError("Found missing, empty, or invalid date values (NaT) in min_wage 'effective_date'.")
@@ -147,7 +129,6 @@ def validate_reference_tables(
     if df_events["parsed_event_date"].isna().any():
         raise ValueError("Found missing, empty, or invalid date values (NaT) in events 'event_date'.")
 
-    # Check for invalid or NaN values in "amount_egp" column
     converted_amount = pd.to_numeric(df_mw["amount_egp"], errors="coerce")
     if converted_amount.isna().any():
         bad_indices = df_mw[converted_amount.isna()].index.tolist()
@@ -160,7 +141,6 @@ def validate_reference_tables(
         details = {idx: val for idx, val in invalid_amounts["amount_egp"].items()}
         raise ValueError(f"Found non-positive values (<= 0) in min_wage 'amount_egp' at indices: {details}")
 
-    # Checking confidance
     valid_confidences = {"high", "medium", "low"}
     if df_mw["confidence"].isna().any():
         raise ValueError("Found missing (NaN) values in min_wage 'confidence'.")
@@ -178,13 +158,12 @@ def validate_reference_tables(
         unique_bad_event = invalid_event_conf["confidence"].unique()
         raise ValueError(f"Invalid confidence values in events: {unique_bad_event}. Must be one of {valid_confidences}")
 
-    # Check duplicates in sector date
     if df_mw.duplicated(subset=["sector", "parsed_effective_date"]).any():
         duplicates = df_mw[df_mw.duplicated(subset=["sector", "parsed_effective_date"], keep=False)]
         dup_details = duplicates[["sector", "effective_date"]].to_dict(orient="records")
         raise ValueError(f"Duplicate effective dates found within the same sector: {dup_details}")
 
-    # Checking chronological order and non reduction of wages in sectors
+    # Dates must be in order and wages must not go down within a sector
     for sector, group in df_mw.groupby("sector"):
         if not group["parsed_effective_date"].is_monotonic_increasing:
             raise ValueError(f"Effective dates for sector '{sector}' are not sorted in chronological order in the raw data.")
@@ -194,7 +173,6 @@ def validate_reference_tables(
         if not group["amount_egp"].is_monotonic_increasing:
             raise ValueError(f"Wage amounts for sector '{sector}' decrease over time (violation of non-decreasing rule).")
 
-    # Checking START and END
     start_period = pd.Period(START, freq="M")
     end_period = pd.Period(END, freq="M")
 
@@ -209,9 +187,3 @@ def validate_reference_tables(
 
     print("Reference tables validation PASSED successfully!")
     return True
-
-
-
-
-
-

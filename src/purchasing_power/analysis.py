@@ -75,10 +75,6 @@ def summarize_real_wages(df):
     return pd.DataFrame(results)
 
 
-
-
-
-
 def calculate_recovery(
     df,
     events_path="data/reference/events.csv",
@@ -182,7 +178,6 @@ def calculate_recovery(
     return pd.DataFrame(results)
 
 
-
 def compare_2017_wage_sensitivity(
     df,
     min_wage_path="data/reference/min_wage.csv",
@@ -196,7 +191,6 @@ def compare_2017_wage_sensitivity(
     df = df.copy()
     df["month"] = pd.PeriodIndex(df["month"], freq="M")
 
-    # Load reference wage records
     wages = pd.read_csv(min_wage_path)
     wages["effective_date"] = pd.to_datetime(
         wages["effective_date"]
@@ -300,9 +294,6 @@ def compare_2017_wage_sensitivity(
     return pd.DataFrame(results)
 
 
-
-
-
 def calculate_implied_fx(
     df,
     local_gold_col="gold24_egp_per_gram",
@@ -332,7 +323,6 @@ def calculate_implied_fx(
             f"Missing required columns: {missing_cols}"
         )
 
-    # Validate positive prices and exchange rates
     for col in required_cols:
         invalid = df[col].notna() & (df[col] <= 0)
 
@@ -346,12 +336,10 @@ def calculate_implied_fx(
         df[global_gold_col] / 31.1035
     )
 
-    # Calculate implied exchange rate
     df["implied_egp_per_usd"] = (
         df[local_gold_col] / df["gold_usd_per_gram"]
     )
 
-    # Calculate percentage gap
     df["implied_fx_gap_pct"] = (
         (
             df["implied_egp_per_usd"]

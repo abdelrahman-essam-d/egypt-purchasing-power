@@ -38,11 +38,6 @@ def features_with_spike():
 SPIKE_MONTH = pd.Period("2021-10", freq="M")  # row 45 of the fixture
 
 
-# ---------------------------------------------------------------------------
-# Features
-# ---------------------------------------------------------------------------
-
-
 def test_build_anomaly_features_by_hand():
     """
     World gold = 311.035 $/oz = 10 $/gram, so implied dollar = local gold / 10.
@@ -77,11 +72,6 @@ def test_build_anomaly_features_by_hand():
     assert mar["fx_log_change"] == pytest.approx(0)
     assert mar["gap_change"] == pytest.approx(25)  # -50% -> -25%
     assert mar["gold_local_pct"] == pytest.approx(50)
-
-
-# ---------------------------------------------------------------------------
-# Robust z-score
-# ---------------------------------------------------------------------------
 
 
 def test_robust_zscore_by_hand():
@@ -126,11 +116,6 @@ def test_zscore_flags_finds_the_spike(features_with_spike):
     # Warm-up months are not scored.
     assert not result.loc[:11, "scored"].any()
     assert result.loc[12:, "scored"].all()
-
-
-# ---------------------------------------------------------------------------
-# Isolation Forest
-# ---------------------------------------------------------------------------
 
 
 def test_retrospective_forest_finds_the_spike(features_with_spike):
@@ -188,11 +173,6 @@ def test_zscore_does_not_use_the_future(features_with_spike):
     after = zscore_flags(changed)
 
     pd.testing.assert_frame_equal(before.loc[:49], after.loc[:49])
-
-
-# ---------------------------------------------------------------------------
-# Scoring
-# ---------------------------------------------------------------------------
 
 
 def test_score_against_events_by_hand():

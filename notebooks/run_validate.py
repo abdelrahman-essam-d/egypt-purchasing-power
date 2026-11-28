@@ -1,12 +1,4 @@
-"""
-Check the data before anything else runs.
-
-Exits with code 1 if any check fails, so CI (GitHub Actions) stops
-and shows a red X instead of silently passing.
-
-Run from the project root:
-    python notebooks/run_validate.py
-"""
+"""Validate the data. Exits with code 1 on failure so CI fails too."""
 
 import sys
 from pathlib import Path
@@ -18,7 +10,6 @@ from purchasing_power.validate import validate_dataset, validate_reference_table
 
 DATA_DIR = Path("data/processed")
 
-# The merged file is in git, so it is always checked.
 MERGED_FILE = {
     "economic_indicators_monthly.csv": [
         "cpi_index",
@@ -28,8 +19,7 @@ MERGED_FILE = {
     ],
 }
 
-# The four source files are not in git (only on the machine that built them).
-# They are checked when they exist and skipped otherwise.
+# Source files are not in git, so they are skipped when missing
 SOURCE_FILES = {
     "cpi_egypt_monthly.csv": ["cpi_index"],
     "usd_egp_monthly.csv": ["rate"],

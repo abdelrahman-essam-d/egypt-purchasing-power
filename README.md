@@ -96,6 +96,8 @@ Relative MAE = model error ÷ naive error on the same months (below 1 = better t
 
 **Answer:** yes, modestly. Ridge on the last four CPI changes cut the error by about 13% at 1 month and 33% at 3 months on the development period, and kept its lead on the holdout. Adding the current month's dollar and gold changes did **not** help consistently. With 7 holdout months, this is a description, not proof.
 
+**How accurate is that in absolute terms?** Not very. For Ridge at 1 month, the typical (median) error is 0.7 percentage points, while typical monthly inflation is 1.2%. Only 72% of forecasts are within 1 point of the actual value, and the big jumps after a float (up to 11.4% in one month) are missed. The model is better than the simplest guess, but it is not precise enough to plan with.
+
 ### Q5. Do anomaly detectors find the currency events without being told?
 
 Six events were written down and committed before any model ran ([ADR 0005](docs/adr/0005-pre-registered-events.md)), and so were all settings ([ADR 0007](docs/adr/0007-anomaly-protocol.md)). An event counts as found if a month within ±1 is flagged.
@@ -119,7 +121,11 @@ Six events were written down and committed before any model ran ([ADR 0005](docs
 
 ## Limitations
 
-- **120 monthly points.** Model results are descriptive. The holdout has only 7 months.
+- **Only 120 months of data.** This is the main limit of the project, and it can push the results in a bad direction:
+  - The first forecast models train on 48 months and the last on about 110, which is very little for any model. That is why only simple models (Ridge, ETS) were used.
+  - The holdout has only 7 months, so one unusual month can change its score a lot.
+  - There are only six currency events, so each one has a big effect on the averages, and the anomaly detectors have very few real examples.
+  - With more years of data, the numbers in this README could change. They describe this period, not a general rule.
 - **Minimum wages come from press articles**, not official decrees. Seven rows have `confidence = low`: government 1,400 (Jul 2017) and 2,400 (Jul 2021), and private 2,700, 3,000, 3,500, 6,000 and 7,000 (2023–2025).
 - **Conflicting sources:** 1,200 vs 1,400 for the government minimum in 2017–2019 (tested, no effect on Q2), and April vs July 2022 for 2,700 (July used). See [ADR 0004](docs/adr/0004-min-wage-series.md).
 - **The gold gap includes the local gold premium**, so it is not a parallel-market rate.

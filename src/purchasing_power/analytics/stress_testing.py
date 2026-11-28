@@ -1,9 +1,5 @@
 
 
-
-
-
-
 def apply_shocks(
     wage: float,
     cpi: float,
@@ -45,7 +41,6 @@ def calculate_real_wage(
     return wage * base_cpi / cpi
 
 
-
 def calculate_stress_impact(
     current_real_wage: float,
     new_real_wage: float,
@@ -60,8 +55,6 @@ def calculate_stress_impact(
     ) * 100
 
 
-
-
 def run_stress_scenario(
     wage: float,
     cpi: float,
@@ -72,14 +65,12 @@ def run_stress_scenario(
     base_cpi: float = 66.4,
 ) -> dict:
 
-    # Calculate current real wage
     current_real_wage = calculate_real_wage(
         wage=wage,
         cpi=cpi,
         base_cpi=base_cpi,
     )
 
-    # Apply economic shocks
     shocked_values = apply_shocks(
         wage=wage,
         cpi=cpi,
@@ -89,20 +80,17 @@ def run_stress_scenario(
         wage_growth_pct=wage_growth_pct,
     )
 
-    # Calculate new real wage
     new_real_wage = calculate_real_wage(
         wage=shocked_values["new_wage"],
         cpi=shocked_values["new_cpi"],
         base_cpi=base_cpi,
     )
 
-    # Calculate purchasing power impact
     impact_pct = calculate_stress_impact(
         current_real_wage=current_real_wage,
         new_real_wage=new_real_wage,
     )
 
-    # Calculate real wage in USD
     current_real_wage_usd = current_real_wage / exchange_rate
     new_real_wage_usd = (
         new_real_wage / shocked_values["new_exchange_rate"]

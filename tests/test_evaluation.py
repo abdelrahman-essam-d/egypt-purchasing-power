@@ -39,11 +39,6 @@ def run_naive(data, horizon, holdout_start="2030-01"):
     )
 
 
-# ---------------------------------------------------------------------------
-# Rolling-origin loop
-# ---------------------------------------------------------------------------
-
-
 def test_first_origin_waits_for_enough_history(data):
     result = run_naive(data, horizon=1)
 
@@ -106,11 +101,6 @@ def test_model_only_receives_known_data(data):
         assert pd.isna(known.iloc[-1]["cpi_mom_pct"])
 
 
-# ---------------------------------------------------------------------------
-# Leakage invariance test (ADR 0006)
-# ---------------------------------------------------------------------------
-
-
 @pytest.mark.parametrize("model", [naive_model, drift_model])
 @pytest.mark.parametrize("horizon", [1, 3])
 def test_forecast_does_not_change_when_future_changes(data, model, horizon):
@@ -124,11 +114,6 @@ def test_forecast_does_not_change_when_future_changes(data, model, horizon):
     after = forecast_at_origin(changed, origin, horizon, model)
 
     assert before == pytest.approx(after)
-
-
-# ---------------------------------------------------------------------------
-# Metrics
-# ---------------------------------------------------------------------------
 
 
 def test_naive_scale_by_hand():
@@ -174,11 +159,6 @@ def test_relative_mae_against_naive():
     # MAE 1 vs naive MAE 2 -> 0.5 (twice as good)
     assert summary.loc["better", "relative_mae"] == pytest.approx(0.5)
     assert summary.loc["better", "mase"] == pytest.approx(1)
-
-
-# ---------------------------------------------------------------------------
-# Structural breaks
-# ---------------------------------------------------------------------------
 
 
 def test_mark_breaks_covers_event_and_two_months_after():

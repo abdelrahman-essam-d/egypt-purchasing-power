@@ -11,10 +11,9 @@ if __name__ == "__main__":
 
     print("Starting real wage analysis...")
 
-    # 1. Merge datasets
     df = merge_wage_economic_data()
 
-    # 2. Calculate government real wage
+    # Calculate government real wage
     df = calculate_real_wage(
         df,
         wage_col="government"
@@ -25,7 +24,7 @@ if __name__ == "__main__":
         real_wage_col="government_real"
     )
 
-    # 3. Calculate private real wage
+    # Calculate private real wage
     df = calculate_real_wage(
         df,
         wage_col="private"
@@ -36,7 +35,6 @@ if __name__ == "__main__":
         real_wage_col="private_real"
     )
 
-    # 4. Save results
     output_path = Path("data/processed/real_min_wage_monthly.csv")
     output_path.parent.mkdir(parents=True, exist_ok=True)
 

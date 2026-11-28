@@ -12,14 +12,13 @@ from purchasing_power.validate import (
 
 
 def test_validate_dataset_end_mismatch():
-    # إنشاء بيانات تبدأ من START الصحيح، ولكن تنتهي مبكراً قبل تاريخ END
+    # Starts at START but ends before END
     months = [str(m) for m in pd.period_range(start=START, end="2023-02", freq="M")]
     df_invalid = pd.DataFrame({
         "month": months,
         "val": [100.0] * len(months),
     })
 
-    # التأكد من أن الدالة تفشل وترفع ValueError بسبب اختلاف تاريخ النهاية
     with pytest.raises(ValueError, match="End month mismatch"):
         validate_dataset(
             df_invalid,
@@ -28,6 +27,7 @@ def test_validate_dataset_end_mismatch():
             start=START,
             end=END,
         )
+
 
 def test_missing_months():
 
@@ -69,7 +69,6 @@ def test_positive_values_invalid():
         check_positive_values(df, "rate")
 
 
-
 def test_validate_empty_dataframe():
     """التحقق من رفض الـ DataFrame الفارغ برساْل واضح."""
     df_empty = pd.DataFrame()
@@ -96,8 +95,6 @@ def test_validate_unsorted_months():
     })
     with pytest.raises(ValueError, match="not sorted in chronological"):
         check_missing_or_duplicate_months(df_unsorted)
-
-
 
 
 VALID_EVENTS_CSV = (

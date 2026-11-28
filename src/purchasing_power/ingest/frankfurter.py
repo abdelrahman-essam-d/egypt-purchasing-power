@@ -13,7 +13,6 @@ def fetch_data(
 
     url = "https://api.frankfurter.dev/v2/rates"
 
-    # 4 keys
     params = {
         "from": start_date,
         "to": end_date,

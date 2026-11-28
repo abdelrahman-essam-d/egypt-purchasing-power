@@ -37,20 +37,15 @@ def build_monthly_min_wage(
     is less than or equal to that month.
     """
 
-    # 1. Load data
     df = pd.read_csv(file_path)
 
-    # 2. Standardize dates
     df["effective_date"] = pd.to_datetime(df["effective_date"])
     df["month"] = df["effective_date"].dt.to_period("M")
 
-    # 3. Create monthly date range
     months = pd.period_range(start=start, end=end, freq="M")
 
-    # 4. Create the output dataframe
     df_monthly = pd.DataFrame({"month": months})
 
-    # 5. Build monthly wage series for each sector
     for sector in df["sector"].unique():
 
         sector_df = df[df["sector"] == sector].copy()
@@ -76,9 +71,6 @@ def build_monthly_min_wage(
     return df_monthly
 
 
-
-
-
 def merge_wage_economic_data(
     wage_path=Path("data/processed/min_wage_monthly.csv"),
     economic_path=Path("data/processed/economic_indicators_monthly.csv")
@@ -87,15 +79,12 @@ def merge_wage_economic_data(
     Merge monthly minimum wages with economic indicators.
     """
 
-    # 1. Load datasets
     df_wage = pd.read_csv(wage_path)
     df_economic = pd.read_csv(economic_path)
 
-    # 2. Standardize month columns
     df_wage = standardize_month_col(df_wage)
     df_economic = standardize_month_col(df_economic)
 
-    # 3. Merge datasets
     df = pd.merge(
         df_wage,
         df_economic,
@@ -103,11 +92,9 @@ def merge_wage_economic_data(
         how="inner"
     )
 
-    # 4. Sort chronologically
     df = df.sort_values("month").reset_index(drop=True)
 
     return df
-
 
 
 def calculate_real_wage(
@@ -144,7 +131,6 @@ def calculate_real_wage(
     return df
 
 
-
 def calculate_real_wage_usd(
     df,
     real_wage_col,
@@ -164,9 +150,3 @@ def calculate_real_wage_usd(
     )
 
     return df
-
-
-
-
-
-
