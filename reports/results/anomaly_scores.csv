@@ -1,0 +1,7 @@
+method,events,events_scorable,detected,missed,not_scorable,false_alarms,total_flags
+robust_zscore,all_events,5,5,0,1,17,27
+robust_zscore,without_E6,4,4,0,1,18,27
+forest_retrospective,all_events,6,3,3,0,2,6
+forest_retrospective,without_E6,5,3,2,0,2,6
+forest_expanding,all_events,5,4,1,1,2,9
+forest_expanding,without_E6,4,4,0,1,2,9

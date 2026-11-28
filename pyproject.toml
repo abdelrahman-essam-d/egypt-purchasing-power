@@ -12,6 +12,10 @@ dependencies = [
     "numpy",
     "requests",
     "duckdb",
+    "matplotlib",
+    "statsmodels",
+    "scikit-learn",
+    "streamlit",
 ]
 
 [project.optional-dependencies]

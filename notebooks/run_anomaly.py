@@ -2,8 +2,8 @@
 Run anomaly detection (ADR 0007) and score it against the events (ADR 0005).
 
 Saves:
-- data/processed/anomaly_flags.csv   one row per month, flags of every method
-- data/processed/anomaly_scores.csv  detected / missed / false alarms
+- reports/results/anomaly_flags.csv   one row per month, flags of every method
+- reports/results/anomaly_scores.csv  detected / missed / false alarms
 
 Run from the project root:
     python notebooks/run_anomaly.py
@@ -23,8 +23,8 @@ from purchasing_power.anomaly import (
 
 DATA_PATH = Path("data/processed/economic_indicators_monthly.csv")
 EVENTS_PATH = Path("data/reference/events.csv")
-FLAGS_PATH = Path("data/processed/anomaly_flags.csv")
-SCORES_PATH = Path("data/processed/anomaly_scores.csv")
+FLAGS_PATH = Path("reports/results/anomaly_flags.csv")
+SCORES_PATH = Path("reports/results/anomaly_scores.csv")
 
 
 if __name__ == "__main__":

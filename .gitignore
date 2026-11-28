@@ -15,3 +15,5 @@ data/raw/*
 # System
 .DS_Store
 data/processed/*.csv
+# The merged monthly file is the one dataset the app needs from a clean clone
+!data/processed/economic_indicators_monthly.csv

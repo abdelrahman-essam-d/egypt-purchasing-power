@@ -2,8 +2,8 @@
 Run the full forecasting experiment from ADR 0006.
 
 5 models x 2 horizons, rolling-origin, then save:
-- data/processed/forecasts.csv        one row per forecast
-- data/processed/forecast_metrics.csv MAE, MASE and relative MAE tables
+- reports/results/forecasts.csv        one row per forecast
+- reports/results/forecast_metrics.csv MAE, MASE and relative MAE tables
 
 Run from the project root:
     python notebooks/run_forecasting.py
@@ -25,8 +25,8 @@ from purchasing_power.forecasting.statistical import ets_model
 
 DATA_PATH = Path("data/processed/economic_indicators_monthly.csv")
 EVENTS_PATH = Path("data/reference/events.csv")
-FORECASTS_PATH = Path("data/processed/forecasts.csv")
-METRICS_PATH = Path("data/processed/forecast_metrics.csv")
+FORECASTS_PATH = Path("reports/results/forecasts.csv")
+METRICS_PATH = Path("reports/results/forecast_metrics.csv")
 
 # All models are fixed here, before the run (ADR 0006).
 MODELS = {
