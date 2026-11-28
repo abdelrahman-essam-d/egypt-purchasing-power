@@ -110,38 +110,6 @@ def merge_datasets(
     return df_merged
 
 
-def update_usd_dataset(
-    base_path: Path = Path("data/processed/usd_egp_monthly.csv"),
-    new_path: Path = Path("data/processed/usd_egp_monthly_were_missing.csv"),
-) -> pd.DataFrame:
-
-    print("Processing ...")
-
-    if not base_path.exists():
-        raise FileNotFoundError(f"This file does not exist in this path -> {base_path}")
-    if not new_path.exists():
-        raise FileNotFoundError(f"This file does not exist in this path -> {new_path}")
-
-    df_base = pd.read_csv(base_path)
-    df_new = pd.read_csv(new_path)
-
-    if "month" not in df_base.columns or "month" not in df_new.columns:
-        raise ValueError("Missing month column")
-
-    df_combined = pd.concat([df_base, df_new], ignore_index=True)  # merge
-
-    df_combined = df_combined.drop_duplicates(subset=["month"], keep="last")
-    df_combined = df_combined.sort_values("month").reset_index(drop=True)
-
-    df_combined.to_csv(base_path, index=False)
-
-    print(f"\nSuccessfully updated USD dataset and saved to: {base_path}")
-    print(f"Total rows after update: {len(df_combined)}")
-    print(f"Date range: from {df_combined['month'].min()} to {df_combined['month'].max()}")
-
-    return df_combined
-
-
 if __name__ == "__main__":
     datasets = load_datasets()
     df_merged = merge_datasets(datasets)

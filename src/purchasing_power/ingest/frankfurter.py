@@ -37,3 +37,31 @@ def save_data_csv(data, file_path):
     print(f"Saved successfully in {path}")
 
     return path
+
+
+def to_month_end(daily: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
+    """Keep the last available day of each month between start and end."""
+
+    if daily.empty:
+        raise ValueError("No daily rates.")
+
+    df = daily.copy()
+    df["date"] = pd.to_datetime(df["date"])
+    df = df.sort_values("date")
+    df["month"] = df["date"].dt.to_period("M")
+
+    start = pd.Period(start, freq="M")
+    end = pd.Period(end, freq="M")
+    df = df[(df["month"] >= start) & (df["month"] <= end)]
+
+    monthly = df.groupby("month").tail(1).copy()
+
+    expected = pd.period_range(start, end, freq="M")
+    missing = expected.difference(pd.PeriodIndex(monthly["month"]))
+    if len(missing) > 0:
+        raise ValueError(f"No rate for months: {list(missing.astype(str))}")
+
+    monthly["date"] = monthly["date"].dt.strftime("%Y-%m-%d")
+    monthly["month"] = monthly["month"].astype(str)
+
+    return monthly[["date", "base", "quote", "rate", "month"]].reset_index(drop=True)

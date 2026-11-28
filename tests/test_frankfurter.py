@@ -2,7 +2,7 @@ import pandas as pd
 import pytest
 import requests
 
-from purchasing_power.ingest.frankfurter import fetch_data, save_data_csv
+from purchasing_power.ingest.frankfurter import fetch_data, save_data_csv, to_month_end
 
 
 def test_fetch_data_success(mocker):
@@ -51,3 +51,41 @@ def test_save_data_csv(mocker, tmp_path):
 
     assert len(df) == 2
     assert df.loc[0, "rate"] == 47.5
+
+
+def daily_rates(rows):
+    return pd.DataFrame([
+        {"date": date, "base": "USD", "quote": "EGP", "rate": rate}
+        for date, rate in rows
+    ])
+
+
+def test_to_month_end_keeps_last_day():
+    daily = daily_rates([
+        ("2024-01-02", 30.0),
+        ("2024-01-31", 31.0),
+        ("2024-02-01", 32.0),
+        ("2024-02-28", 47.0),  # Feb 29 missing -> the 28th is the last day
+        ("2024-03-01", 48.0),  # outside the window
+    ])
+
+    result = to_month_end(daily, "2024-01", "2024-02")
+
+    assert result["month"].tolist() == ["2024-01", "2024-02"]
+    assert result["date"].tolist() == ["2024-01-31", "2024-02-28"]
+    assert result["rate"].tolist() == [31.0, 47.0]
+
+
+def test_to_month_end_order_does_not_matter():
+    daily = daily_rates([("2024-01-31", 31.0), ("2024-01-02", 30.0)])
+
+    result = to_month_end(daily, "2024-01", "2024-01")
+
+    assert result["rate"].tolist() == [31.0]
+
+
+def test_to_month_end_missing_month():
+    daily = daily_rates([("2024-01-31", 31.0), ("2024-03-29", 48.0)])
+
+    with pytest.raises(ValueError, match="2024-02"):
+        to_month_end(daily, "2024-01", "2024-03")

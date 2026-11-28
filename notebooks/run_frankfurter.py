@@ -1,36 +1,28 @@
+"""Fetch daily USD/EGP rates from Frankfurter and save the month-end rate of each month."""
+
+from pathlib import Path
+
+import pandas as pd
+
+from purchasing_power.config import END, START
+from purchasing_power.ingest.frankfurter import fetch_data, save_data_csv, to_month_end
+
+RAW_PATH = "data/raw/frankfurter_usd_egp.csv"
+MONTHLY_PATH = Path("data/processed/usd_egp_monthly.csv")
 
 
-"""
-file_path = "data/processed/usd_egp_monthly.csv"
-df = pd.read_csv(file_path)
+def main():
+    last_day = pd.Period(END, freq="M").end_time.strftime("%Y-%m-%d")
 
-df = df[df['month'] != '2026-10']
-df.to_csv(file_path,index=False)
-print("Done !")
-"""
+    data = fetch_data(start_date=f"{START}-01", end_date=last_day, quote="EGP", base="USD")
+    save_data_csv(data, RAW_PATH)
 
-"""
-data_processing("data/raw/frankfurter_usd_egp.csv", "data/processed/usd_egp_monthly.csv")
+    monthly = to_month_end(pd.DataFrame(data), START, END)
+    MONTHLY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    monthly.to_csv(MONTHLY_PATH, index=False)
 
-data = fetch_data(start_date="2016-10-01",end_date="2026-03-31",quote="EGP",base="USD")
-
-file_path = "data/raw/frankfurter_usd_egp.csv"
-save_data_csv(data, file_path)
-"""
+    print(f"Saved {len(monthly)} months to {MONTHLY_PATH}")
 
 
-"""
-data = fetch_data(start_date="2026-04-01",end_date="2026-10-25",quote="EGP",base="USD")
-
-file_path = "data/raw/frankfurter_usd_egp_missing.csv"
-save_data_csv(data, file_path)
-
-data_processing("data/raw/frankfurter_usd_egp_missing.csv", "data/processed/usd_egp_monthly_were_missing.csv")
-"""
-
-"""
-main_file_path = "data/processed/usd_egp_monthly.csv"
-missing_file_path = "data/processed/usd_egp_monthly_were_missing.csv"
-
-concat_missing_and_main(main_file_path, missing_file_path)
-"""
+if __name__ == "__main__":
+    main()

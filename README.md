@@ -4,6 +4,16 @@ How much is an Egyptian minimum wage really worth, after inflation and after eve
 
 ![CI](https://github.com/abdelrahman-essam-d/egypt-purchasing-power/actions/workflows/ci.yml/badge.svg)
 
+**Live app:** https://egypt-purchasing-power.streamlit.app
+
+## Key findings
+
+![Government minimum wage: nominal, real and in dollars](reports/figures/headline.png)
+
+- **The government minimum wage rose 6.7× in pounds, but only 1.5× after inflation and 1.14× in dollars** (Oct 2016 → Sep 2026). Every currency event pushed the real wage down; the longest recovery was 33 months, after the 2016 float.
+- **The dollar implied by gold warned before the floats:** it was 116% above the official rate in Jan 2024 and closed to 3% right after the March 2024 float.
+- **Models help only a little:** Ridge forecasts monthly inflation about 13% better than "same as last month", but the typical error is still 0.7 points, and with only 120 months the results are descriptive, not proof.
+
 **Stack:** Python, pandas, DuckDB/SQL, statsmodels, scikit-learn, Streamlit, pytest, GitHub Actions.
 
 ## Quick start
@@ -13,13 +23,12 @@ pip install -e .
 streamlit run app/streamlit_app.py
 ```
 
-The app has seven tabs: Salary Time Machine, real wages, recovery, FX gap, stress test, forecasts and anomalies.
+The app has seven tabs: Salary Time Machine (with a cash vs dollars vs gold savings comparison), real wages, recovery, FX gap, stress test, forecasts and anomalies.
 
-For the exact package versions used in development (Python 3.14):
+For the exact package versions used in development (Python 3.14), which also installs the project:
 
 ```bash
 pip install -r requirements.txt
-pip install -e . --no-deps
 ```
 
 Run the checks:
@@ -110,6 +119,17 @@ Six events were written down and committed before any model ran ([ADR 0005](docs
 
 **Answer:** the simple z-score finds everything but raises many false alarms (8 of the 17 in 2018–2019, when small moves after a very stable period looked extreme). The expanding forest is the best balance. A known limit was found and tested: Isolation Forest cannot tell *how far* a value is beyond its training range (5 and 1,000 get the same score).
 
+### Q6. Savings kept as cash, dollars or gold: what are they worth now?
+
+10,000 EGP saved at the start of a period, valued in Sep 2026 (`savings_comparison` in `time_machine.py`):
+
+| Saved in | Cash | Dollars (official rate) | Gold (24k) | Needed to keep buying power |
+|---|---|---|---|---|
+| Oct 2016 | 10,000 | 58,710 | 98,731 | 44,352 |
+| Jan 2022 | 10,000 | 33,095 | 77,864 | 24,915 |
+
+**Answer:** in both periods gold kept its buying power best, dollars also beat inflation, and cash lost most of its value. This is a simple comparison: cash earns no bank interest, gold has no workmanship fees or buy/sell spread, and the official dollar was hard to buy in some years. It describes this period and is not investment advice.
+
 ## How the results are protected
 
 - **No future data:** one function (`get_information_set`) gives every model only what was known at the forecast origin. CPI for month *t* is treated as unknown until month *t+1*.
@@ -149,9 +169,9 @@ The data belongs to the original sources. The repository contains one merged mon
 ## Rebuilding the data
 
 1. Put the hand-collected files in `data/processed/` (`cpi_egypt_monthly.csv`, `gold_egypt_egp_monthly.csv`, `gold_world_usd_monthly.csv`) with the columns described in the ADRs.
-2. Fetch the dollar: `python notebooks/run_frankfurter.py`
+2. Fetch the dollar: `python notebooks/run_frankfurter.py` (daily rates from the API, last available day of each month). Frankfurter sometimes revises old rates, so a new fetch can differ slightly from the committed file (in Nov 2026 the largest change was 0.45%, Oct 2022).
 3. Merge and validate: `python -m purchasing_power.merge_datasets` then `python notebooks/run_validate.py`
-4. Analysis: `run_min_wage.py`, `run_real_wage.py`, `run_recovery.py`, `run_sensitivity.py`, `run_implied_fx.py`, `run_duckdb.py`, `run_stress_testing.py`
+4. Analysis: `run_min_wage.py`, `run_real_wage.py`, `run_recovery.py`, `run_sensitivity.py`, `run_implied_fx.py`, `run_duckdb.py`, `run_stress_testing.py`, `plot_headline.py`
 5. Models: `python notebooks/run_forecasting.py` and `python notebooks/run_anomaly.py` (results go to `reports/results/`)
 
 The window comes from `src/purchasing_power/config.py` (`START`, `END`). Extending it is a configuration change plus new data, not a rewrite.
@@ -190,7 +210,3 @@ tests/                   pytest suite (122 tests)
 | [0006](docs/adr/0006-forecasting-protocol.md) | Forecast protocol and leakage controls |
 | [0007](docs/adr/0007-anomaly-protocol.md) | Anomaly features, settings and scoring |
 | [0008](docs/adr/0008-commit-merged-dataset.md) | Commit the merged monthly file, keep source files out |
-
-## Not covered in v1
-
-- *If someone kept savings in EGP, USD or gold from 2022, which preserved purchasing power best?* The data is here, but this question has no tested code yet.
