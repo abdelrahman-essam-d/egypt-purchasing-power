@@ -38,7 +38,7 @@ RESULTS_DIR = Path("reports/results")
 
 SECTORS = ["government", "private"]
 
-# Fixed line colors, checked for colour-blind safety (dataviz palette).
+# Fixed line colors, checked for colour-blind safety.
 # The first line always gets the first color, so colors never "jump".
 COLORS = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c"]
 

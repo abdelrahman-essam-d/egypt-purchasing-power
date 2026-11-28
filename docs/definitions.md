@@ -42,7 +42,32 @@ The disputed government minimum wage of EGP 1,400 in July 2017 is tested under t
 
 Both scenarios produce the same E1 recovery month: July 2019 (33 months).
 
-## 5. Data Limitations
+## 5. Implied Exchange Rate and Gap
+
+The implied rate asks: "at what EGP/USD rate would Egyptian gold cost the same as world gold?"
+
+\[
+WorldGoldUSDperGram_t = \frac{WorldGoldUSDperOunce_t}{31.1035}
+\]
+
+\[
+ImpliedFX_t = \frac{LocalGold24EGPperGram_t}{WorldGoldUSDperGram_t}
+\]
+
+\[
+Gap_t = \frac{ImpliedFX_t - OfficialFX_t}{OfficialFX_t} \times 100
+\]
+
+- 31.1035 = grams in one troy ounce.
+- Local gold: 24k, EGP per gram, last available day of the month (ayarak.com).
+- World gold: USD per ounce, month close (TradingView `TVC:GOLD`).
+- Official FX: month-end USD/EGP (Frankfurter API).
+
+Example, October 2016: 709 / (1,276.75 / 31.1035) = 17.27 EGP per USD, while the official rate was 8.86, so the gap was +94.9%.
+
+**The gap is an indicator, not the parallel-market rate.** It also contains the local gold premium (dealer margins, import costs, local demand for gold as a safe asset). A large positive gap means local gold is priced as if the pound were weaker than the official rate.
+
+## 6. Data Limitations
 
 - Monthly observations cannot identify within-month changes.
 - The private-sector wage series starts in January 2022.
