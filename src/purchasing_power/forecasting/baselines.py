@@ -64,3 +64,21 @@ def drift_forecast(history: pd.Series, horizon: int) -> float:
     average_step = (last - first) / (len(values) - 1)
 
     return float(last + horizon * average_step)
+
+
+# ---------------------------------------------------------------------------
+# Model wrappers for the evaluation loop
+#
+# Every model in evaluation.py is called the same way:
+#     model(known_data, horizon) -> forecast
+# where known_data comes from get_information_set().
+# These two wrappers just pick the CPI change column for the baselines.
+# ---------------------------------------------------------------------------
+
+
+def naive_model(known: pd.DataFrame, horizon: int) -> float:
+    return naive_forecast(known["cpi_mom_pct"], horizon)
+
+
+def drift_model(known: pd.DataFrame, horizon: int) -> float:
+    return drift_forecast(known["cpi_mom_pct"], horizon)
