@@ -1,6 +1,6 @@
 # 0002 - Add gold prices (world and local)
 
-- **Status:** Accepted
+- **Status:** Accepted (data-in-git rule changed by [ADR 0008](0008-commit-merged-dataset.md))
 - **Date:** 2026-11-15
 
 ## Context
