@@ -1,0 +1,35 @@
+# Runs on every push and pull request.
+# If any step fails, GitHub shows a red X on the commit.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Python (same version as local)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install exact package versions, then the project itself
+        run: |
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Validate data
+        run: python notebooks/run_validate.py
+
+      - name: Tests
+        run: pytest -q

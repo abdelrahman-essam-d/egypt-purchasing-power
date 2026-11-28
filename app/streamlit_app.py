@@ -220,6 +220,10 @@ def show_stress(df: pd.DataFrame) -> None:
 
     latest = df.iloc[-1]
 
+    # Real wages are in START-month prices, so the base is START's CPI
+    # (read from the data, never typed in by hand).
+    base_cpi = df.loc[df["month"] == pd.Period(START, freq="M"), "cpi_index"].iloc[0]
+
     sector = st.radio("Sector ", SECTORS, horizontal=True)
     fx_shock = st.slider("Dollar goes up by (%)", 0, 100, 10)
     inflation_shock = st.slider("Prices go up by (%)", 0, 100, 10)
@@ -232,11 +236,12 @@ def show_stress(df: pd.DataFrame) -> None:
         fx_shock_pct=fx_shock,
         inflation_shock_pct=inflation_shock,
         wage_growth_pct=wage_growth,
+        base_cpi=base_cpi,
     )
 
     col1, col2, col3 = st.columns(3)
     col1.metric(
-        "Real wage (EGP, 2016 prices)",
+        f"Real wage (EGP, {START} prices)",
         f"{result['new_real_wage']:,.0f}",
         delta=f"{result['impact_pct']:.1f}%",
     )

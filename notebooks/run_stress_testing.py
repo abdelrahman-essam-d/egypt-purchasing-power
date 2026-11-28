@@ -4,6 +4,7 @@ from pathlib import Path
 import pandas as pd
 
 from purchasing_power.analytics.stress_testing import run_stress_scenario
+from purchasing_power.config import START
 
 
 def run_stress_testing():
@@ -18,6 +19,9 @@ def run_stress_testing():
     # Get the latest available month
     latest_month = df["month"].max()
     latest_data = df.loc[df["month"] == latest_month].iloc[0]
+
+    # Real wages are in START-month prices: take START's CPI from the data.
+    base_cpi = df.loc[df["month"] == START, "cpi_index"].iloc[0]
 
     # Define economic scenarios
     scenarios = {
@@ -64,6 +68,7 @@ def run_stress_testing():
                 wage=wage,
                 cpi=latest_data["cpi_index"],
                 exchange_rate=latest_data["egp_per_usd"],
+                base_cpi=base_cpi,
                 **shocks,
             )
 
