@@ -91,16 +91,17 @@ def run_stress_scenario(
         new_real_wage=new_real_wage,
     )
 
-    current_real_wage_usd = current_real_wage / exchange_rate
-    new_real_wage_usd = (
-        new_real_wage / shocked_values["new_exchange_rate"]
+    # Wage in dollars = nominal wage / official rate
+    current_wage_usd = wage / exchange_rate
+    new_wage_usd = (
+        shocked_values["new_wage"] / shocked_values["new_exchange_rate"]
     )
 
     return {
         "current_real_wage": current_real_wage,
         "new_real_wage": new_real_wage,
         "impact_pct": impact_pct,
-        "current_real_wage_usd": current_real_wage_usd,
-        "new_real_wage_usd": new_real_wage_usd,
+        "current_wage_usd": current_wage_usd,
+        "new_wage_usd": new_wage_usd,
         **shocked_values,
     }

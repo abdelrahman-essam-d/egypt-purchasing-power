@@ -18,7 +18,7 @@ from purchasing_power.forecasting.features import add_market_changes, calculate_
 from purchasing_power.transform import (
     build_monthly_min_wage,
     calculate_real_wage,
-    calculate_real_wage_usd,
+    calculate_wage_usd,
 )
 from purchasing_power.validate import validate_dataset, validate_reference_tables
 
@@ -122,7 +122,7 @@ def test_wage_series_and_recovery_on_240_months(economic, reference_files):
 
     for sector in ["government", "private"]:
         df = calculate_real_wage(df, wage_col=sector, base_month=START)
-        df = calculate_real_wage_usd(df, real_wage_col=f"{sector}_real")
+        df = calculate_wage_usd(df, wage_col=sector)
 
     assert len(df) == N_MONTHS
 

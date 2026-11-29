@@ -15,12 +15,12 @@ def summarize_real_wages(df):
         "government": {
             "nominal": "government",
             "real": "government_real",
-            "usd": "government_real_usd",
+            "usd": "government_usd",
         },
         "private": {
             "nominal": "private",
             "real": "private_real",
-            "usd": "private_real_usd",
+            "usd": "private_usd",
         },
     }
 
@@ -64,9 +64,9 @@ def summarize_real_wages(df):
                 last[columns["real"]]
             ),
 
-            "real_usd_start": first[columns["usd"]],
-            "real_usd_end": last[columns["usd"]],
-            "real_usd_change_pct": percentage_change(
+            "usd_start": first[columns["usd"]],
+            "usd_end": last[columns["usd"]],
+            "usd_change_pct": percentage_change(
                 first[columns["usd"]],
                 last[columns["usd"]]
             ),

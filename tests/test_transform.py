@@ -3,6 +3,7 @@ import pytest
 
 from purchasing_power.transform import (
     build_monthly_min_wage,
+    calculate_wage_usd,
     standardize_month_col,
     to_monthly_last_observation,
 )
@@ -111,3 +112,22 @@ def test_build_monthly_min_wage(tmp_path):
 
     assert result["government"].tolist() == expected
     assert len(result) == 6
+
+
+def test_calculate_wage_usd_by_hand():
+    df = pd.DataFrame({
+        "government": [1200.0, 8000.0],
+        "egp_per_usd": [8.0, 50.0],
+    })
+
+    result = calculate_wage_usd(df, wage_col="government")
+
+    # 1,200 / 8 = $150 and 8,000 / 50 = $160
+    assert result["government_usd"].tolist() == pytest.approx([150.0, 160.0])
+
+
+def test_calculate_wage_usd_rejects_bad_rate():
+    df = pd.DataFrame({"government": [1200.0], "egp_per_usd": [0.0]})
+
+    with pytest.raises(ValueError):
+        calculate_wage_usd(df, wage_col="government")

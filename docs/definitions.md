@@ -12,13 +12,15 @@ RealWage_t = NominalWage_t \times \frac{CPI_{base}}{CPI_t}
 - All real EGP wages are expressed in October 2016 purchasing power.
 - CPI is the monthly consumer price index.
 
-## 2. Real Wage Converted to USD
+## 2. Wage in US Dollars
 
 \[
-RealWageUSD_t = \frac{RealWageEGP_t}{OfficialFX_t}
+WageUSD_t = \frac{NominalWageEGP_t}{OfficialFX_t}
 \]
 
-This indicator converts the real EGP wage using the contemporaneous official exchange rate. It is not a constant-purchasing-power USD measure.
+How many dollars the wage bought in that month, at that month's official rate. It is not adjusted for US inflation.
+
+An earlier version divided the *real* EGP wage (Oct 2016 prices) by the *current* rate. That mixed prices from one year with a rate from another, so it was replaced.
 
 ## 3. Recovery Analysis
 
@@ -74,4 +76,4 @@ Example, October 2016: 709 / (1,276.75 / 31.1035) = 17.27 EGP per USD, while the
 - Wage-source confidence varies across reference records.
 - Only six selected economic events are analyzed.
 - Recovery does not establish causation.
-- The USD-converted indicator uses the official nominal exchange rate.
+- The wage in USD uses the official exchange rate, not the parallel market.

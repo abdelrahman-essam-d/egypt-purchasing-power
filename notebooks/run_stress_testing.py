@@ -95,8 +95,8 @@ def run_stress_testing():
                 "sector",
                 "scenario",
                 "impact_pct",
-                "current_real_wage_usd",
-                "new_real_wage_usd",
+                "current_wage_usd",
+                "new_wage_usd",
             ]
         ].to_string(index=False)
     )

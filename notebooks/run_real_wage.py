@@ -3,7 +3,7 @@ from pathlib import Path
 
 from purchasing_power.transform import (
     calculate_real_wage,
-    calculate_real_wage_usd,
+    calculate_wage_usd,
     merge_wage_economic_data,
 )
 
@@ -19,9 +19,9 @@ if __name__ == "__main__":
         wage_col="government"
     )
 
-    df = calculate_real_wage_usd(
+    df = calculate_wage_usd(
         df,
-        real_wage_col="government_real"
+        wage_col="government"
     )
 
     # Calculate private real wage
@@ -30,9 +30,9 @@ if __name__ == "__main__":
         wage_col="private"
     )
 
-    df = calculate_real_wage_usd(
+    df = calculate_wage_usd(
         df,
-        real_wage_col="private_real"
+        wage_col="private"
     )
 
     output_path = Path("data/processed/real_min_wage_monthly.csv")

@@ -131,13 +131,13 @@ def calculate_real_wage(
     return df
 
 
-def calculate_real_wage_usd(
+def calculate_wage_usd(
     df,
-    real_wage_col,
+    wage_col,
     fx_col="egp_per_usd"
 ):
     """
-    Convert real EGP wage into USD using official exchange rate.
+    Wage in US dollars at that month's official rate (nominal wage / rate).
     """
 
     df = df.copy()
@@ -145,8 +145,8 @@ def calculate_real_wage_usd(
     if (df[fx_col].dropna() <= 0).any():
         raise ValueError("Exchange rates must be positive.")
 
-    df[f"{real_wage_col}_usd"] = (
-        df[real_wage_col] / df[fx_col]
+    df[f"{wage_col}_usd"] = (
+        df[wage_col] / df[fx_col]
     )
 
     return df

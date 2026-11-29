@@ -17,7 +17,7 @@ from purchasing_power.time_machine import salary_time_machine, savings_compariso
 from purchasing_power.transform import (
     build_monthly_min_wage,
     calculate_real_wage,
-    calculate_real_wage_usd,
+    calculate_wage_usd,
     standardize_month_col,
 )
 
@@ -82,7 +82,7 @@ def load_data() -> pd.DataFrame:
 
     for sector in SECTORS:
         df = calculate_real_wage(df, wage_col=sector)
-        df = calculate_real_wage_usd(df, real_wage_col=f"{sector}_real")
+        df = calculate_wage_usd(df, wage_col=sector)
 
     df = calculate_implied_fx(df)
 
@@ -177,8 +177,8 @@ def show_real_wages(df: pd.DataFrame) -> None:
     chart.columns = ["Nominal", "Real"]
     line_chart(chart, "EGP")
 
-    st.write(f"**{sector.title()} real wage in USD** (official rate)")
-    line_chart(data.set_index("date")[f"{sector}_real_usd"], "USD")
+    st.write(f"**{sector.title()} minimum wage in USD** (official rate of each month)")
+    line_chart(data.set_index("date")[f"{sector}_usd"], "USD")
 
     st.write("**Summary: first month vs latest month**")
     st.dataframe(summarize_real_wages(df).round(1), hide_index=True)
@@ -247,8 +247,8 @@ def show_stress(df: pd.DataFrame) -> None:
         f"{result['new_real_wage']:,.0f}",
         delta=f"{result['impact_pct']:.1f}%",
     )
-    col2.metric("Real wage in USD, before", f"${result['current_real_wage_usd']:,.1f}")
-    col3.metric("Real wage in USD, after", f"${result['new_real_wage_usd']:,.1f}")
+    col2.metric("Wage in USD, before", f"${result['current_wage_usd']:,.1f}")
+    col3.metric("Wage in USD, after", f"${result['new_wage_usd']:,.1f}")
 
 
 def show_forecasts() -> None:
